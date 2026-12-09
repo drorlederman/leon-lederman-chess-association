@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "leon-lederman-chess",
+    "emulator": "demo-leon-lederman"
+  }
+}

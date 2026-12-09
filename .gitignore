@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+# Service-account keys and credentials must never be committed
+*service-account*.json
+*-adminsdk-*.json
+credentials/
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+pubsub-debug.log*
+.emulator-data/
+# Tests
+test-results/
+playwright-report/
+.DS_Store

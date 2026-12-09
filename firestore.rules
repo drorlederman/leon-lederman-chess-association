@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// כללי אבטחה ל-Cloud Firestore
+// - גלישה ציבורית: קריאה של מסמכים שפורסמו בלבד (status == 'published').
+// - ניהול: קריאה וכתיבה רק למשתמש עם custom claim בשם admin == true,
+//   שמוגדר מצד שרת (scripts/set-admin.mjs). אין שום בדיקת כתובת דוא"ל כאן או בדפדפן.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    function isContentKind(kind) {
+      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery'];
+    }
+
+    function isPublished() {
+      return resource.data.status == 'published';
+    }
+
+    // ולידציה בסיסית למבנה מסמך תוכן
+    function validContent(kind, docId) {
+      let d = request.resource.data;
+      return d.status in ['draft', 'published']
+        && (!('files' in d) || (d.files is list && d.files.size() <= 50))
+        && (kind != 'pages' || docId in ['home', 'about', 'memorial'])
+        && (!('title' in d) || (d.title is string && d.title.size() <= 300))
+        && (!('featured' in d) || d.featured is bool);
+    }
+
+    match /{kind}/{docId} {
+      // get של מסמך שאינו קיים מותר (מחזיר "לא קיים" ואינו חושף דבר); טיוטות נשארות חסומות
+      allow get: if isContentKind(kind) && (isAdmin() || resource == null || isPublished());
+      allow list: if isContentKind(kind) && (isAdmin() || isPublished());
+      allow create, update: if isContentKind(kind) && isAdmin() && validContent(kind, docId);
+      allow delete: if isContentKind(kind) && isAdmin();
+    }
+
+    // כל נתיב אחר חסום כברירת מחדל
+  }
+}

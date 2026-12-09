@@ -1,0 +1,11 @@
+[
+  {
+    "origin": [
+      "https://leon-lederman-chess.web.app",
+      "https://leon-lederman-chess.firebaseapp.com",
+      "http://localhost:5173"
+    ],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]

@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// כללי אבטחה ל-Cloud Storage
+// כל קובץ שייך למסמך תוכן אחד: content/{kind}/{docId}/{fileName}
+// קובץ זמין לציבור רק אם:
+//   1. מסמך האב ב-Firestore מסומן status == 'published', וגם
+//   2. שם הקובץ מופיע ברשימת files של אותו מסמך.
+// לכן טיוטה, ביטול פרסום או הסרת תמונה ממסמך חוסמים מיד גישה ציבורית לקובץ.
+// (בנוסף, ממשק הניהול מעביר קבצים לנתיב חדש בעת ביטול פרסום כדי לבטל קישורי הורדה ישנים עם token.)
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    function isContentKind(kind) {
+      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery'];
+    }
+
+    function parentIsPublishedWith(kind, docId, fileName) {
+      let parent = firestore.get(/databases/(default)/documents/$(kind)/$(docId));
+      return parent != null
+        && parent.data.status == 'published'
+        && ('files' in parent.data)
+        && fileName in parent.data.files;
+    }
+
+    match /content/{kind}/{docId}/{fileName} {
+      allow read: if isContentKind(kind)
+        && (isAdmin() || parentIsPublishedWith(kind, docId, fileName));
+
+      allow create, update: if isContentKind(kind)
+        && isAdmin()
+        && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif|avif)');
+
+      allow delete: if isContentKind(kind) && isAdmin();
+    }
+
+    // כל נתיב אחר חסום
+  }
+}

@@ -1,0 +1,129 @@
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { getBytes, ref, uploadBytes } from 'firebase/storage';
+
+const PROJECT = 'demo-leon-lederman';
+const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
+
+let env: RulesTestEnvironment;
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: PROJECT,
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+    storage: { rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199 },
+  });
+});
+
+afterAll(async () => {
+  await env?.cleanup();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.clearStorage();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'activities', 'pub'), { status: 'published', title: 'פורסם', files: ['a.png'] });
+    await setDoc(doc(db, 'activities', 'draft'), { status: 'draft', title: 'טיוטה', files: ['b.png'] });
+    const st = ctx.storage();
+    await uploadBytes(ref(st, 'content/activities/pub/a.png'), PNG, { contentType: 'image/png' });
+    await uploadBytes(ref(st, 'content/activities/pub/orphan.png'), PNG, { contentType: 'image/png' });
+    await uploadBytes(ref(st, 'content/activities/draft/b.png'), PNG, { contentType: 'image/png' });
+  });
+});
+
+const anon = () => env.unauthenticatedContext();
+const admin = () => env.authenticatedContext('admin-uid', { admin: true, email: 'someone@example.com' });
+// אותה כתובת כמו המנהל הראשוני, אך ללא custom claim — חייב להיחסם
+const sameEmailNoClaim = () =>
+  env.authenticatedContext('impostor', { email: 'dror.lederman@gmail.com', email_verified: true });
+
+describe('Firestore — קריאה ציבורית', () => {
+  it('מבקר קורא מסמך שפורסם', async () => {
+    await assertSucceeds(getDoc(doc(anon().firestore(), 'activities', 'pub')));
+  });
+  it('מבקר מקבל "לא קיים" למסמך שלא נוצר', async () => {
+    await assertSucceeds(getDoc(doc(anon().firestore(), 'pages', 'home')));
+  });
+  it('מבקר אינו קורא טיוטה', async () => {
+    await assertFails(getDoc(doc(anon().firestore(), 'activities', 'draft')));
+  });
+  it('שאילתה ציבורית מסוננת לפי status מצליחה', async () => {
+    const db = anon().firestore();
+    await assertSucceeds(getDocs(query(collection(db, 'activities'), where('status', '==', 'published'))));
+  });
+  it('שאילתה ללא סינון נכשלת (הייתה חושפת טיוטות)', async () => {
+    await assertFails(getDocs(collection(anon().firestore(), 'activities')));
+  });
+  it('אוסף שאינו מוגדר חסום', async () => {
+    await assertFails(getDoc(doc(admin().firestore(), 'secrets', 'x')));
+  });
+});
+
+describe('Firestore — כתיבה', () => {
+  it('מבקר אינו כותב', async () => {
+    await assertFails(setDoc(doc(anon().firestore(), 'activities', 'x'), { status: 'draft', title: 'x' }));
+  });
+  it('משתמש מחובר ללא הרשאה אינו כותב ואינו קורא טיוטה, גם עם כתובת המנהל', async () => {
+    const db = sameEmailNoClaim().firestore();
+    await assertFails(setDoc(doc(db, 'activities', 'x'), { status: 'draft', title: 'x' }));
+    await assertFails(updateDoc(doc(db, 'activities', 'pub'), { title: 'שונה' }));
+    await assertFails(deleteDoc(doc(db, 'activities', 'pub')));
+    await assertFails(getDoc(doc(db, 'activities', 'draft')));
+  });
+  it('מנהל שומר טיוטה, קורא אותה ומפרסם', async () => {
+    const db = admin().firestore();
+    await assertSucceeds(setDoc(doc(db, 'announcements', 'n1'), { status: 'draft', title: 'חדש', files: [] }));
+    await assertSucceeds(getDoc(doc(db, 'announcements', 'n1')));
+    await assertFails(getDoc(doc(anon().firestore(), 'announcements', 'n1')));
+    await assertSucceeds(updateDoc(doc(db, 'announcements', 'n1'), { status: 'published' }));
+    await assertSucceeds(getDoc(doc(anon().firestore(), 'announcements', 'n1')));
+  });
+  it('מנהל אינו שומר סטטוס לא חוקי או עמוד לא מוכר', async () => {
+    const db = admin().firestore();
+    await assertFails(setDoc(doc(db, 'activities', 'y'), { status: 'public', title: 'x' }));
+    await assertFails(setDoc(doc(db, 'pages', 'random'), { status: 'draft' }));
+    await assertSucceeds(setDoc(doc(db, 'pages', 'about'), { status: 'draft' }));
+  });
+});
+
+describe('Storage — קבצים', () => {
+  it('מבקר טוען קובץ של תוכן שפורסם', async () => {
+    await assertSucceeds(getBytes(ref(anon().storage(), 'content/activities/pub/a.png')));
+  });
+  it('מבקר אינו טוען קובץ של טיוטה', async () => {
+    await assertFails(getBytes(ref(anon().storage(), 'content/activities/draft/b.png')));
+  });
+  it('מבקר אינו טוען קובץ שאינו משויך למסמך, גם בתיקייה של תוכן שפורסם', async () => {
+    await assertFails(getBytes(ref(anon().storage(), 'content/activities/pub/orphan.png')));
+  });
+  it('ביטול פרסום חוסם מיד גישה ציבורית לקבצים', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'activities', 'pub'), { status: 'draft' });
+    });
+    await assertFails(getBytes(ref(anon().storage(), 'content/activities/pub/a.png')));
+  });
+  it('משתמש ללא הרשאה אינו מעלה ואינו קורא קובצי טיוטה', async () => {
+    const st = sameEmailNoClaim().storage();
+    await assertFails(uploadBytes(ref(st, 'content/activities/draft/c.png'), PNG, { contentType: 'image/png' }));
+    await assertFails(getBytes(ref(st, 'content/activities/draft/b.png')));
+    await assertFails(uploadBytes(ref(anon().storage(), 'content/activities/draft/c.png'), PNG, { contentType: 'image/png' }));
+  });
+  it('מנהל מעלה תמונה וקורא קובצי טיוטה; קבצים שאינם תמונה נחסמים', async () => {
+    const st = admin().storage();
+    await assertSucceeds(uploadBytes(ref(st, 'content/activities/draft/c.png'), PNG, { contentType: 'image/png' }));
+    await assertSucceeds(getBytes(ref(st, 'content/activities/draft/b.png')));
+    await assertFails(
+      uploadBytes(ref(st, 'content/activities/draft/x.html'), new TextEncoder().encode('<b>x</b>'), { contentType: 'text/html' }),
+    );
+    await assertFails(uploadBytes(ref(st, 'other/x.png'), PNG, { contentType: 'image/png' }));
+  });
+});
