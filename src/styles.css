@@ -1335,3 +1335,251 @@ figcaption {
   font-weight: 700;
   font-size: 0.92rem;
 }
+
+/* ===== Chess viewer ===== */
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 32px;
+}
+.viewer-compact {
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+}
+.viewer-board {
+  width: 100%;
+  max-width: 520px;
+  border: 6px solid var(--charcoal);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  background: var(--charcoal);
+}
+.board-skeleton {
+  aspect-ratio: 1;
+  background-color: #efe2c8;
+  background-image: conic-gradient(#a07250 25%, transparent 0 50%, #a07250 0 75%, transparent 0);
+  background-size: 25% 25%;
+  opacity: 0.5;
+}
+.viewer-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.viewer-controls .btn-sm {
+  min-width: 44px;
+  min-height: 40px;
+}
+.viewer-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.viewer-note {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--wood);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  min-height: 110px;
+}
+.viewer-note p {
+  margin: 0 0 0.4em;
+}
+.viewer-note p:last-child {
+  margin-bottom: 0;
+}
+.viewer-move {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--wood-dark);
+  text-align: right;
+}
+.viewer-moves {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-compact .viewer-moves {
+  max-height: 150px;
+}
+.viewer-moves li {
+  white-space: nowrap;
+}
+.move-no {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-inline-end: 2px;
+}
+.move-btn {
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 5px;
+  cursor: pointer;
+  color: var(--charcoal);
+}
+.move-btn.has-note {
+  text-decoration: underline dotted var(--wood);
+  text-underline-offset: 3px;
+}
+.move-btn:hover {
+  background: var(--ivory-deep);
+}
+.move-btn[aria-current='step'] {
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+@media (max-width: 860px) {
+  .viewer,
+  .viewer-compact {
+    grid-template-columns: 1fr;
+  }
+  .viewer-board {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+}
+
+/* ===== Openings ===== */
+.opening-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.opening-card {
+  border-top: 4px solid var(--wood);
+}
+.opening-moves {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  color: var(--charcoal-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.opening-en {
+  font-style: italic;
+}
+.opening-ideas section {
+  margin-top: 28px;
+}
+.opening-ideas h2,
+.opening-ideas h3 {
+  font-size: 1.4rem;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 4px;
+}
+.home-opening {
+  margin-top: 56px;
+}
+.home-opening-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.home-opening-name {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+.home-opening-name a {
+  color: var(--charcoal);
+  text-decoration: none;
+}
+.home-opening-name a:hover {
+  text-decoration: underline;
+}
+.home-opening-summary {
+  margin: 8px 0 0;
+  max-width: 70ch;
+  color: var(--charcoal-soft);
+}
+
+/* ===== Games ===== */
+.games-search {
+  margin-bottom: 20px;
+}
+.games-search input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1.5px solid #b9ad97;
+  border-radius: 8px;
+  background: #fff;
+  max-width: 420px;
+}
+.games-list {
+  margin-bottom: 32px;
+}
+.game-source {
+  margin-top: 8px;
+}
+
+/* ===== Admin chess fields ===== */
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+  font-size: 0.92rem !important;
+}
+.field select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1.5px solid #b9ad97;
+  border-radius: 8px;
+  background: #fff;
+  max-width: 320px;
+}
+.movenotes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.movenote-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.movenote-label {
+  font-weight: 700;
+  padding-top: 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.movenote-row textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1.5px solid #b9ad97;
+  border-radius: 8px;
+  width: 100%;
+  resize: vertical;
+}
+.import-preview {
+  max-height: 300px;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 28px;
+  font-size: 0.95rem;
+}

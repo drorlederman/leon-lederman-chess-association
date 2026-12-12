@@ -68,6 +68,23 @@ describe('Firestore — קריאה ציבורית', () => {
   });
 });
 
+describe('Firestore — פתיחות ומשחקים', () => {
+  it('מבקר קורא פתיחה ומשחק שפורסמו, אך לא טיוטה', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'openings', 'o1'), { status: 'published', title: 'x', moves: '1. e4' });
+      await setDoc(doc(ctx.firestore(), 'games', 'g1'), { status: 'draft', title: 'x', pgn: '1. e4' });
+    });
+    await assertSucceeds(getDoc(doc(anon().firestore(), 'openings', 'o1')));
+    await assertFails(getDoc(doc(anon().firestore(), 'games', 'g1')));
+  });
+  it('רק מנהל כותב פתיחות ומשחקים', async () => {
+    await assertFails(setDoc(doc(sameEmailNoClaim().firestore(), 'openings', 'o2'), { status: 'published', title: 'x' }));
+    await assertSucceeds(setDoc(doc(admin().firestore(), 'openings', 'o2'), { status: 'published', title: 'x', moveNotes: ['a'] }));
+    await assertSucceeds(setDoc(doc(admin().firestore(), 'games', 'g2'), { status: 'draft', title: 'x', pgn: '1. e4 e5' }));
+    await assertFails(setDoc(doc(admin().firestore(), 'games', 'g3'), { status: 'draft', title: 'x', pgn: 5 }));
+  });
+});
+
 describe('Firestore — כתיבה', () => {
   it('מבקר אינו כותב', async () => {
     await assertFails(setDoc(doc(anon().firestore(), 'activities', 'x'), { status: 'draft', title: 'x' }));

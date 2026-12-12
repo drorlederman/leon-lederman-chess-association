@@ -14,6 +14,7 @@
     "emulators:resume": "firebase emulators:start --project demo-leon-lederman --only auth,firestore,storage --import=./.emulator-data --export-on-exit",
     "set-admin": "node scripts/set-admin.mjs",
     "set-admin:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-leon-lederman node scripts/set-admin.mjs",
+    "import:openings": "GOOGLE_CLOUD_QUOTA_PROJECT=leon-lederman-chess node scripts/import-openings.mjs --project leon-lederman-chess",
     "seed:demo": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-leon-lederman node scripts/seed-demo.mjs",
     "test:rules": "firebase emulators:exec --project demo-leon-lederman --only auth,firestore,storage \"vitest run\"",
     "test:e2e": "npm run build:emulator && firebase emulators:exec --project demo-leon-lederman --only auth,firestore,storage,hosting \"playwright test\"",
@@ -21,8 +22,10 @@
     "deploy": "npm run build && firebase deploy --only hosting,firestore,storage"
   },
   "dependencies": {
+    "chess.js": "^1.4.0",
     "firebase": "^13.4.0",
     "react": "^19.3.1",
+    "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
   },

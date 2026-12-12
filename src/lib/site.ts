@@ -6,6 +6,7 @@ export const NAV = [
   { to: '/', label: 'דף הבית', end: true },
   { to: '/activities', label: 'פעילות העמותה' },
   { to: '/announcements', label: 'הודעות' },
+  { to: '/openings', label: 'פתיחות' },
   { to: '/memorial', label: 'לזכרו של לאון' },
   { to: '/about', label: 'אודות' },
 ];

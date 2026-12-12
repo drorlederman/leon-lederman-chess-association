@@ -6,20 +6,22 @@ import { RichText } from '../../components/RichText';
 import { getPublished, groupActivities, listAnnouncements, listPublished } from '../../lib/content';
 import { useAsync } from '../../lib/useAsync';
 import { SITE_NAME } from '../../lib/site';
-import type { Activity, HomePage, MemorialPage } from '../../lib/types';
+import type { Activity, HomePage, MemorialPage, Opening } from '../../lib/types';
+import { HomeOpening } from './HomeOpening';
 
 async function loadHome() {
-  const [home, memorial, activities, announcements] = await Promise.all([
+  const [home, memorial, activities, announcements, openings] = await Promise.all([
     getPublished<HomePage>('pages', 'home'),
     getPublished<MemorialPage>('pages', 'memorial'),
     listPublished<Activity>('activities'),
     listAnnouncements(3),
+    listPublished<Opening>('openings').catch(() => [] as Opening[]),
   ]);
   const { upcoming, ongoing } = groupActivities(activities);
   const current = [...upcoming, ...ongoing];
   const featured = current.filter((a) => a.featured);
   const highlights = (featured.length ? featured : current).slice(0, 3);
-  return { home, memorial, highlights, announcements };
+  return { home, memorial, highlights, announcements, openings };
 }
 
 export default function Home() {
@@ -86,6 +88,8 @@ export default function Home() {
           )}
         </section>
       </div>
+
+      {data && data.openings.length > 0 && <HomeOpening openings={data.openings} />}
 
       <section className="memorial-corner" aria-labelledby="memorial-corner-title">
         <div className="container memorial-corner-inner">

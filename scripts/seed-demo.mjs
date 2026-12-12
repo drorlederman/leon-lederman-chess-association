@@ -94,4 +94,21 @@ await put('letters', 'demo-letter', { status: 'published', title: `${D} מכתב
 await put('gallery', 'demo-photo', { status: 'published', caption: `${D} כיתוב לתמונה`, order: 1 }, true);
 await put('gallery', 'demo-photo-draft', { status: 'draft', caption: `${D} תמונת טיוטה` }, true);
 
+await db.collection('games').doc('demo-game').set({
+  status: 'published',
+  title: '[תוכן הדגמה] משחק לדוגמה',
+  white: 'Player A',
+  black: 'Player B',
+  result: '1-0',
+  event: 'תחרות הדגמה',
+  date: '1976',
+  featured: true,
+  orientation: 'white',
+  pgn: '[Event "Demo"]\n[White "Player A"]\n[Black "Player B"]\n[Result "1-0"]\n\n1. e4 {הערת הדגמה למסע הראשון} e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0',
+  files: [],
+});
+
+const { execFileSync } = await import('node:child_process');
+execFileSync(process.execPath, [new URL('./import-openings.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
+
 console.log('נתוני הדגמה נטענו לאמולטור.');

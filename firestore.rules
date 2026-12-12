@@ -12,7 +12,7 @@ service cloud.firestore {
     }
 
     function isContentKind(kind) {
-      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery'];
+      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery', 'openings', 'games'];
     }
 
     function isPublished() {
@@ -26,7 +26,9 @@ service cloud.firestore {
         && (!('files' in d) || (d.files is list && d.files.size() <= 50))
         && (kind != 'pages' || docId in ['home', 'about', 'memorial'])
         && (!('title' in d) || (d.title is string && d.title.size() <= 300))
-        && (!('featured' in d) || d.featured is bool);
+        && (!('featured' in d) || d.featured is bool)
+        && (!('moveNotes' in d) || (d.moveNotes is list && d.moveNotes.size() <= 400))
+        && (!('pgn' in d) || (d.pgn is string && d.pgn.size() <= 200000));
     }
 
     match /{kind}/{docId} {

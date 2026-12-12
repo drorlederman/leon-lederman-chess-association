@@ -24,9 +24,16 @@ export default function ContentList() {
     <div>
       <div className="admin-title-row">
         <h1>{def.label}</h1>
-        <Link to={`/admin/${def.kind}/new`} className="btn btn-primary">
-          הוספת {def.singular}
-        </Link>
+        <div className="row-actions">
+          {def.kind === 'games' && (
+            <Link to="/admin/games/import" className="btn btn-ghost">
+              ייבוא מקובץ PGN
+            </Link>
+          )}
+          <Link to={`/admin/${def.kind}/new`} className="btn btn-primary">
+            הוספת {def.singular}
+          </Link>
+        </div>
       </div>
       {loading ? (
         <Loading />

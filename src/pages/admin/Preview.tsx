@@ -6,7 +6,9 @@ import { AboutView } from '../public/About';
 import { Img } from '../../components/Img';
 import { RichText } from '../../components/RichText';
 import { SITE_NAME } from '../../lib/site';
-import type { Activity, Announcement, GalleryItem, Kind, Tribute } from '../../lib/types';
+import type { Activity, Announcement, GalleryItem, Game, Kind, Opening, Tribute } from '../../lib/types';
+import { OpeningView } from '../public/Openings';
+import { GameView } from '../public/Games';
 
 export function Preview({ kind, id, data }: { kind: Kind; id: string; data: Record<string, unknown> }) {
   const d = { id, status: 'draft', ...data } as never;
@@ -18,6 +20,10 @@ export function Preview({ kind, id, data }: { kind: Kind; id: string; data: Reco
     case 'eulogies':
     case 'letters':
       return <TributeView t={d as Tribute} kind={kind} admin />;
+    case 'openings':
+      return <OpeningView o={d as Opening} headingLevel={2} />;
+    case 'games':
+      return <GameView g={d as Game} />;
     case 'gallery': {
       const g = d as GalleryItem;
       return (

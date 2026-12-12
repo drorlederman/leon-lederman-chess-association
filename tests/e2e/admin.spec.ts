@@ -130,3 +130,41 @@ test('מנהל עורך עמוד אודות עם פרטי קשר', async ({ page
   await expect(link).toHaveAttribute('href', 'mailto:contact@example.org');
   await expect(link).toHaveAttribute('dir', 'ltr');
 });
+
+test('מנהל מייבא משחקים מקובץ PGN ומפרסם', async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto('/admin/games');
+  await page.getByRole('link', { name: 'ייבוא מקובץ PGN' }).click();
+  const pgn = [
+    '[Event "Israel Ch"]\n[Date "1976.05.01"]\n[White "Lederman, Leon"]\n[Black "Test, Opponent"]\n[Result "1-0"]\n\n1. d4 d5 2. c4 e6 1-0',
+    '[Event "Olympiad"]\n[Date "1976.10.30"]\n[White "Other, Player"]\n[Black "Lederman, Leon"]\n[Result "0-1"]\n\n1. e4 c5 0-1',
+    '[Event "Broken"]\n\n1. e4 e5 2. Ke3 Ke6 3. Kxe5 *',
+  ].join('\n\n');
+  await page.getByLabel('או הדבקת PGN').fill(pgn);
+  await expect(page.getByText('נמצאו 3 משחקים, מתוכם 2 תקינים.')).toBeVisible();
+  await page.getByLabel('לפרסם מיד').check();
+  await page.getByRole('button', { name: 'ייבוא 2 משחקים' }).click();
+  await expect(page.getByText('יובאו 2 משחקים')).toBeVisible();
+
+  await page.goto('/memorial/games');
+  await expect(page.getByRole('link', { name: /Lederman – Test, Israel Ch 1976/ })).toBeVisible();
+  await page.getByRole('link', { name: /Other – Lederman/ }).click();
+  await expect(page.locator('dl.details')).toContainText('Olympiad');
+});
+
+test('מנהל עורך פתיחה: אימות מסעים ושדה הסבר לכל מסע', async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto('/admin/openings/new');
+  await page.getByLabel(/שם הפתיחה בעברית/).fill('פתיחת בדיקה');
+  await page.getByLabel(/^המסעים/).fill('1. e4 e5 2. Ke3');
+  await expect(page.getByText(/שגיאה:/)).toBeVisible();
+  await page.getByLabel(/^המסעים/).fill('1. e4 e5 2. Nf3');
+  await expect(page.getByText('✓ 3 חצאי מסעים חוקיים')).toBeVisible();
+  await page.getByLabel('1. e4').fill('הסבר למסע הראשון');
+  await page.getByRole('button', { name: 'פרסום' }).click();
+  await expect(page.getByText('התוכן פורסם')).toBeVisible();
+  const id = page.url().split('/').pop();
+  await page.goto(`/openings/${id}`);
+  await page.getByRole('button', { name: /מסע הבא/ }).click();
+  await expect(page.locator('.viewer-note')).toContainText('הסבר למסע הראשון');
+});

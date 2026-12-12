@@ -11,6 +11,8 @@ import { ImageField } from './ImageField';
 import { Preview } from './Preview';
 import { StatusBadge } from './Dashboard';
 import { imagesMissingAlt, missingFields } from './missing';
+import { ChessField } from './ChessFields';
+import { parseLine } from '../../lib/chess';
 
 type Data = Record<string, unknown>;
 
@@ -113,6 +115,12 @@ export default function ContentEditor({ pages }: { pages?: boolean }) {
     if (target === 'published') {
       const noAlt = imagesMissingAlt(def!.fields, form);
       if (noAlt.length) return `יש להוסיף טקסט חלופי לתמונה בשדה "${noAlt[0].label}" לפני פרסום.`;
+    }
+    for (const f of def!.fields) {
+      if ((f.type === 'moves' || f.type === 'pgn') && form[f.name]) {
+        const r = parseLine(form[f.name] as string);
+        if (r.error) return `השדה "${f.label}" אינו תקין: ${r.error}`;
+      }
     }
     const s = form.startDate as string | undefined;
     const e = form.endDate as string | undefined;
@@ -276,6 +284,11 @@ export default function ContentEditor({ pages }: { pages?: boolean }) {
               onDiscard={discard}
               onUploaded={(p) => sessionUploads.current.add(p)}
               todo={missing.includes(f)}
+              form={form}
+              setMany={(patch) => {
+                setForm((cur) => ({ ...cur, ...patch }));
+                setDirty(true);
+              }}
             />
           ))}
         </form>
@@ -293,6 +306,8 @@ function Field({
   onDiscard,
   onUploaded,
   todo,
+  form,
+  setMany,
 }: {
   f: FieldDef;
   value: unknown;
@@ -302,8 +317,13 @@ function Field({
   onDiscard: (p: string) => void;
   onUploaded: (p: string) => void;
   todo: boolean;
+  form: Data;
+  setMany: (patch: Data) => void;
 }) {
   const id = `f-${f.name}`;
+  if (f.type === 'moves' || f.type === 'pgn' || f.type === 'movenotes') {
+    return <ChessField f={f} value={value} onChange={onChange} form={form} setMany={setMany} todo={todo} />;
+  }
   const hintId = f.help ? `${id}-hint` : undefined;
   if (f.type === 'image') {
     return (
@@ -342,7 +362,15 @@ function Field({
         {f.required && <span className="req"> (חובה)</span>}
         {todo && !f.required && <span className="badge badge-todo">להשלמה</span>}
       </label>
-      {f.type === 'textarea' ? (
+      {f.type === 'select' ? (
+        <select {...common} value={(value as string) ?? f.options?.[0]?.value ?? ''} onChange={(e) => onChange(e.target.value)}>
+          {f.options?.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      ) : f.type === 'textarea' ? (
         <textarea
           {...common}
           rows={f.name === 'summary' || f.name === 'intro' ? 3 : 10}

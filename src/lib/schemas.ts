@@ -1,6 +1,19 @@
 import type { Kind } from './types';
 
-export type FieldType = 'text' | 'textarea' | 'date' | 'url' | 'email' | 'tel' | 'checkbox' | 'image' | 'number';
+export type FieldType =
+  | 'text'
+  | 'textarea'
+  | 'date'
+  | 'url'
+  | 'email'
+  | 'tel'
+  | 'checkbox'
+  | 'image'
+  | 'number'
+  | 'select'
+  | 'moves'
+  | 'pgn'
+  | 'movenotes';
 
 export interface FieldDef {
   name: string;
@@ -11,6 +24,7 @@ export interface FieldDef {
   /** שדה שמומלץ למלא — יסומן "להשלמה" בממשק הניהול בלבד כשהוא ריק */
   recommended?: boolean;
   ltr?: boolean;
+  options?: { value: string; label: string }[];
 }
 
 export interface KindDef {
@@ -22,6 +36,24 @@ export interface KindDef {
   fields: FieldDef[];
   publicPath?: (id: string) => string;
 }
+
+const LEVELS = [
+  { value: '', label: '—' },
+  { value: 'מתחילים', label: 'מתחילים' },
+  { value: 'בינוני', label: 'בינוני' },
+  { value: 'מתקדמים', label: 'מתקדמים' },
+];
+const SIDES = [
+  { value: 'white', label: 'לבן' },
+  { value: 'black', label: 'שחור' },
+];
+const RESULTS = [
+  { value: '', label: '—' },
+  { value: '1-0', label: '1-0 (ניצחון ללבן)' },
+  { value: '0-1', label: '0-1 (ניצחון לשחור)' },
+  { value: '1/2-1/2', label: '½-½ (תיקו)' },
+  { value: '*', label: 'לא ידוע / לא הסתיים' },
+];
 
 const bodyHelp = 'פסקאות מופרדות בשורה ריקה. קישורים וכתובות דוא"ל יהפכו ללחיצים אוטומטית.';
 
@@ -86,6 +118,52 @@ export const KINDS: Record<Exclude<Kind, 'pages'>, KindDef> = {
       { name: 'date', label: 'תאריך', type: 'date', help: 'אם ידוע.' },
       { name: 'body', label: 'טקסט', type: 'textarea', help: bodyHelp, recommended: true },
       { name: 'image', label: 'תמונה', type: 'image' },
+    ],
+  },
+  openings: {
+    kind: 'openings',
+    label: 'פתיחות',
+    singular: 'פתיחה',
+    titleField: 'title',
+    publicPath: (id) => `/openings/${id}`,
+    fields: [
+      { name: 'title', label: 'שם הפתיחה בעברית', type: 'text', required: true },
+      { name: 'nameEn', label: 'שם באנגלית', type: 'text', ltr: true, recommended: true },
+      { name: 'eco', label: 'קוד ECO', type: 'text', ltr: true, help: 'לדוגמה: C54' },
+      { name: 'level', label: 'רמה', type: 'select', options: LEVELS },
+      { name: 'summary', label: 'תקציר', type: 'textarea', recommended: true, help: 'שניים־שלושה משפטים: מה הרעיון של הפתיחה.' },
+      { name: 'moves', label: 'המסעים', type: 'moves', required: true, help: 'בכתיב אלגברי באנגלית, למשל: 1. e4 e5 2. Nf3 Nc6' },
+      { name: 'moveNotes', label: 'הסבר לכל מסע', type: 'movenotes', recommended: true },
+      { name: 'ideasWhite', label: 'רעיונות ללבן', type: 'textarea', recommended: true },
+      { name: 'ideasBlack', label: 'רעיונות לשחור', type: 'textarea', recommended: true },
+      { name: 'pitfalls', label: 'מלכודות וטעויות נפוצות', type: 'textarea' },
+      { name: 'furtherStudy', label: 'להעמקה: וריאנטים חשובים', type: 'textarea' },
+      { name: 'orientation', label: 'הצגת הלוח מצד', type: 'select', options: SIDES },
+      { name: 'order', label: 'סדר הצגה', type: 'number' },
+    ],
+  },
+  games: {
+    kind: 'games',
+    label: 'המשחקים של לאון',
+    singular: 'משחק',
+    titleField: 'title',
+    publicPath: (id) => `/memorial/games/${id}`,
+    fields: [
+      { name: 'pgn', label: 'PGN של המשחק', type: 'pgn', required: true, help: 'הדביקו את המשחק בפורמט PGN. הערות בסוגריים מסולסלים {…} יוצגו ליד המסעים.' },
+      { name: 'title', label: 'כותרת', type: 'text', required: true, help: 'לדוגמה: לדרמן – כהן, אליפות ישראל 1976' },
+      { name: 'white', label: 'לבן', type: 'text' },
+      { name: 'black', label: 'שחור', type: 'text' },
+      { name: 'result', label: 'תוצאה', type: 'select', options: RESULTS },
+      { name: 'event', label: 'תחרות', type: 'text' },
+      { name: 'site', label: 'מקום', type: 'text' },
+      { name: 'date', label: 'תאריך', type: 'text', ltr: true, help: 'YYYY, YYYY-MM או YYYY-MM-DD' },
+      { name: 'round', label: 'סיבוב', type: 'text', ltr: true },
+      { name: 'eco', label: 'קוד ECO', type: 'text', ltr: true },
+      { name: 'opening', label: 'פתיחה', type: 'text' },
+      { name: 'intro', label: 'על המשחק', type: 'textarea', help: 'רקע, הקשר או זיכרון הקשור למשחק.' },
+      { name: 'orientation', label: 'הצגת הלוח מצד', type: 'select', options: SIDES, help: 'בדרך כלל מצד הצבע שבו שיחק לאון.' },
+      { name: 'featured', label: 'משחק נבחר (מוצג בעמוד הזיכרון)', type: 'checkbox' },
+      { name: 'source', label: 'מקור', type: 'text', help: 'מאיפה הגיע המשחק (מאגר, טופס משחק מקורי, ספר…).' },
     ],
   },
   gallery: {

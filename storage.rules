@@ -15,7 +15,7 @@ service firebase.storage {
     }
 
     function isContentKind(kind) {
-      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery'];
+      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery', 'openings', 'games'];
     }
 
     function parentIsPublishedWith(kind, docId, fileName) {

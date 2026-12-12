@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { bidi } from './Bidi';
 
 const TOKEN_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?"'״׳])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
@@ -7,7 +8,7 @@ function linkify(line: string, keyBase: string): ReactNode[] {
   let last = 0;
   for (const m of line.matchAll(TOKEN_RE)) {
     const idx = m.index ?? 0;
-    if (idx > last) out.push(line.slice(last, idx));
+    if (idx > last) out.push(...bidi(line.slice(last, idx), `${keyBase}-t${last}`));
     const [text, url, email] = m;
     out.push(
       url ? (
@@ -22,7 +23,7 @@ function linkify(line: string, keyBase: string): ReactNode[] {
     );
     last = idx + text.length;
   }
-  if (last < line.length) out.push(line.slice(last));
+  if (last < line.length) out.push(...bidi(line.slice(last), `${keyBase}-t${last}`));
   return out;
 }
 
