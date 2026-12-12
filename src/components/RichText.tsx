@@ -3,7 +3,7 @@ import { bidi } from './Bidi';
 
 const TOKEN_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?"'״׳])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
-function linkify(line: string, keyBase: string): ReactNode[] {
+export function linkify(line: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of line.matchAll(TOKEN_RE)) {

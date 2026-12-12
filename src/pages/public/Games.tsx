@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Seo, truncate } from '../../components/Seo';
 import { EmptyState, ErrorNote, Loading, PageHeader } from '../../components/ui';
-import { RichText } from '../../components/RichText';
+import { linkify, RichText } from '../../components/RichText';
 import { LazyViewer } from '../../components/chess/LazyViewer';
 import { getPublished, listPublished } from '../../lib/content';
 import { parseLine, RESULT_LABEL } from '../../lib/chess';
@@ -146,7 +146,7 @@ export function GameView({ g }: { g: Game }) {
             emptyNote=""
           />
         )}
-        {g.source && <p className="meta game-source">מקור: {g.source}</p>}
+        {g.source && <p className="meta game-source">מקור: {linkify(g.source, "src")}</p>}
       </div>
     </article>
   );
