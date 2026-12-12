@@ -147,12 +147,16 @@ npm run deploy   # בנייה ופריסה של Hosting, כללי Firestore וכ
 
 **נותר להשלים:**
 1. ~~התחברות עם Google~~ — הושלם.
-2. **שדרוג לתוכנית Blaze:** נדרש כדי להפעיל את Cloud Storage. אחריו: Console → Storage → Get started.
-3. **אחרי הפעלת Storage:**
-   - `firebase deploy --only storage`
-   - `gcloud storage buckets update gs://leon-lederman-chess.firebasestorage.app --cors-file=cors.json`
+2. ~~שדרוג ל-Blaze והפעלת Storage~~ — הושלם. הדלי `leon-lederman-chess.firebasestorage.app` נמצא ב-`us-central1` (בתחום השימוש החינמי).
+3. ~~כללי Storage, CORS והרשאת Storage לקרוא את Firestore~~ — הושלם ונבדק מול הפרויקט החי: קובץ של תוכן מפורסם מחזיר 200, ואחרי ביטול פרסום 403.
+   בפרויקט חדש יש להעניק את ההרשאה ידנית אם הפריסה רצה במצב לא אינטראקטיבי:
+   ```bash
+   gcloud projects add-iam-policy-binding <PROJECT_ID> \
+     --member="serviceAccount:service-<PROJECT_NUMBER>@gcp-sa-firebasestorage.iam.gserviceaccount.com" \
+     --role="roles/firebaserules.firestoreServiceAgent"
+   ```
 4. ~~מנהל ראשון~~ — הושלם: `dror.lederman@gmail.com` קיבל הרשאת ניהול.
-5. **פריסות חוזרות:** `npm run deploy` (כולל Storage, ולכן יפעל רק אחרי הפעלת Storage). עד אז: `npm run build && firebase deploy --only hosting`.
+5. **פריסות חוזרות:** `npm run deploy`.
 6. **תוכן:** לא נמצאו חומרים מקומיים בתיקייה, ולא הומצא תוכן. יש להזין דרך ממשק הניהול:
    - משפט המטרה,
    - סיפור החיים והתמונה הראשית,
