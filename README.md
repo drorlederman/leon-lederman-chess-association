@@ -183,3 +183,20 @@ npm run deploy   # בנייה ופריסה של Hosting, כללי Firestore וכ
 - ההודעות נשמרות באוסף `submissions` בסטטוס `pending`. כללי Firestore מאפשרים לציבור **רק ליצור** הודעה תקינה (שדות מוגבלים, אורך, הסכמה, תגובה רק לפריט שפורסם). קריאה, אישור ומחיקה – למנהלים בלבד.
 - בממשק הניהול: "הודעות מהציבור". "אישור ופרסום" יוצר הספד/מכתב/תגובה ומוחק את ההודעה המקורית כולל הדוא"ל; "העברה לעריכה" יוצר טיוטה. תגובות שפורסמו מנוהלות תחת "תגובות".
 - הגנה בסיסית מבוטים: שדה מלכודת נסתר. אם יגיע ספאם, אפשר להוסיף Firebase App Check (reCAPTCHA).
+
+### התראה בדוא"ל על הודעה חדשה (Cloud Functions)
+
+הפונקציה `notifyNewSubmission` (בתיקייה `functions/`, אזור europe-west1) נשלחת אוטומטית בכל פעם שנוצר מסמך חדש ב-`submissions`, ושולחת מייל עם תוכן ההודעה וקישור לממשק הניהול. אם השולח השאיר כתובת דוא"ל, אפשר פשוט ללחוץ "השב". הפרויקט חייב להיות בתוכנית Blaze. בכמות הודעות כזו העלות צפויה להיות אפסית.
+
+פרטי הגישה לדואר נשמרים ב-Secret Manager, לא במאגר. הגדרה חד-פעמית:
+
+1. בחשבון Google של השולח מפעילים אימות דו-שלבי ויוצרים **סיסמת אפליקציה** בכתובת https://myaccount.google.com/apppasswords.
+2. מריצים את שתי הפקודות האלה ומזינים את הערכים כשמתבקשים:
+   ```bash
+   firebase functions:secrets:set SMTP_USER --project leon-lederman-chess   # כתובת ה-Gmail, שהיא גם הנמען
+   firebase functions:secrets:set SMTP_PASS --project leon-lederman-chess   # סיסמת האפליקציה (16 תווים)
+   ```
+3. פורסים: `firebase deploy --only functions --project leon-lederman-chess`
+
+אם שליחת המייל נכשלת, ההודעה עדיין נשמרת ומופיעה בממשק הניהול. את השגיאה רואים בלוגים: `firebase functions:log --only notifyNewSubmission`.
+בדיקה מקומית: יוצרים את `functions/.secret.local` עם הערכים (הקובץ מוחרג מ-git), ומריצים אמולטור הכולל את `functions`.

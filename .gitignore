@@ -19,3 +19,5 @@ pubsub-debug.log*
 test-results/
 playwright-report/
 .DS_Store
+# Cloud Functions local secrets
+functions/.secret.local
