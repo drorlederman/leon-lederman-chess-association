@@ -86,3 +86,34 @@ export function sortGallery(list: GalleryItem[]): GalleryItem[] {
     return (b.date || '').localeCompare(a.date || '');
   });
 }
+
+/** שנת התמונה: מהתאריך המדויק אם יש, אחרת מהשדה year */
+export function galleryYear(g: GalleryItem): number | null {
+  if (g.date && /^\d{4}/.test(g.date)) return Number(g.date.slice(0, 4));
+  return typeof g.year === 'number' && Number.isFinite(g.year) ? Math.trunc(g.year) : null;
+}
+
+export interface TimelineGroup {
+  /** null = ללא תאריך */
+  year: number | null;
+  /** כל התמונות בשנה זו מתוארכות בקירוב */
+  approx: boolean;
+  items: GalleryItem[];
+}
+
+/** ציר זמן: קבוצות לפי שנה מהמוקדם למאוחר, ותמונות ללא שנה בסוף */
+export function galleryTimeline(list: GalleryItem[]): TimelineGroup[] {
+  const map = new Map<number | null, GalleryItem[]>();
+  for (const g of list) {
+    const y = galleryYear(g);
+    map.set(y, [...(map.get(y) || []), g]);
+  }
+  const ord = (g: GalleryItem) => (typeof g.order === 'number' ? g.order : 1e9);
+  return [...map.entries()]
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
+    .map(([year, items]) => ({
+      year,
+      approx: year !== null && items.every((g) => !g.date && g.approx),
+      items: [...items].sort((a, b) => (a.date || '').localeCompare(b.date || '') || ord(a) - ord(b)),
+    }));
+}

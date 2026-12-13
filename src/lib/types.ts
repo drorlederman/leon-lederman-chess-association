@@ -52,6 +52,9 @@ export interface GalleryItem extends BaseDoc {
   image?: ImageRef | null;
   caption?: string;
   date?: string;
+  /** שנה לציר הזמן (גם משוערת) */
+  year?: number;
+  approx?: boolean;
   order?: number;
 }
 

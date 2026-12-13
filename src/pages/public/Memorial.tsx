@@ -1,6 +1,7 @@
 import { Seo, truncate } from '../../components/Seo';
 import { EmptyState, ErrorNote, Loading, TributeItem } from '../../components/ui';
 import { Img } from '../../components/Img';
+import { GalleryTimeline } from '../../components/GalleryTimeline';
 import { RichText } from '../../components/RichText';
 import { getPublished, listPublished, sortGallery, sortTributes } from '../../lib/content';
 import { publicFileUrl } from '../../lib/firebase';
@@ -120,29 +121,7 @@ export default function Memorial() {
             <section id="gallery" aria-labelledby="gallery-title" className="memorial-section">
               <h2 id="gallery-title">גלריית תמונות</h2>
               {data!.gallery.length ? (
-                <ul className="gallery-grid">
-                  {data!.gallery.map((g) => (
-                    <li key={g.id}>
-                      <figure>
-                        <a href={publicFileUrl(g.image!.path)} target="_blank" rel="noopener noreferrer" className="gallery-link">
-                          <Img image={g.image} className="gallery-img" />
-                          <span className="visually-hidden"> — פתיחת התמונה בגודל מלא בחלון חדש</span>
-                        </a>
-                        {(g.caption || g.date) && (
-                          <figcaption>
-                            {g.caption}
-                            {g.date && (
-                              <span className="meta">
-                                {' '}
-                                <bdi>{g.date.slice(0, 4)}</bdi>
-                              </span>
-                            )}
-                          </figcaption>
-                        )}
-                      </figure>
-                    </li>
-                  ))}
-                </ul>
+                <GalleryTimeline items={data!.gallery} />
               ) : (
                 <EmptyState>תמונות יתווספו לגלריה בהמשך.</EmptyState>
               )}

@@ -74,8 +74,8 @@ test('תמונות: פורסם נטען, טיוטה חסומה בגישה ישי
 
   await page.goto('/memorial');
   const gallery = page.locator('#gallery');
-  await expect(gallery.getByRole('img')).toHaveCount(1);
-  await expect(gallery.getByRole('img')).toHaveAttribute('alt', 'תמונת הדגמה: דוגמת לוח שחמט');
+  await expect(gallery.getByRole('img')).toHaveCount(3);
+  await expect(gallery.getByRole('img').first()).toHaveAttribute('alt', 'תמונת הדגמה: דוגמת לוח שחמט');
   await expect(page.getByText('תמונת טיוטה')).toHaveCount(0);
 });
 
@@ -106,4 +106,13 @@ test('צילומי מסך', async ({ page }, info) => {
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
   }
+});
+
+test('גלריה: ציר זמן לפי שנים, מהמוקדם למאוחר, ללא תאריך בסוף', async ({ page }) => {
+  await page.goto('/memorial');
+  const gallery = page.locator('#gallery');
+  await expect(gallery.locator('.timeline-year')).toHaveText([/בערך 1976/, /^2024/, /ללא תאריך/]);
+  await expect(gallery.locator('#year-1976 figcaption')).toContainText('תמונה ישנה');
+  await gallery.getByRole('navigation', { name: 'מעבר לשנה בגלריה' }).getByRole('link', { name: '2024' }).click();
+  await expect(page).toHaveURL(/#year-2024$/);
 });

@@ -175,8 +175,10 @@ export const KINDS: Record<Exclude<Kind, 'pages'>, KindDef> = {
     fields: [
       { name: 'image', label: 'תמונה', type: 'image', required: true },
       { name: 'caption', label: 'כיתוב (מוצג מתחת לתמונה)', type: 'text', recommended: true },
-      { name: 'date', label: 'תאריך', type: 'date', help: 'אם ידוע.' },
-      { name: 'order', label: 'סדר הצגה', type: 'number', help: 'מספר נמוך יוצג קודם.' },
+      { name: 'year', label: 'שנה', type: 'number', recommended: true, help: 'לסידור בציר הזמן. אפשר גם שנה משוערת.' },
+      { name: 'approx', label: 'השנה משוערת', type: 'checkbox' },
+      { name: 'date', label: 'תאריך מדויק', type: 'date', help: 'אם ידוע. גובר על השנה.' },
+      { name: 'order', label: 'סדר בתוך השנה', type: 'number', help: 'מספר נמוך יוצג קודם.' },
     ],
   },
 };

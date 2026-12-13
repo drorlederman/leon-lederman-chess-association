@@ -1583,3 +1583,96 @@ figcaption {
   padding: 10px 28px;
   font-size: 0.95rem;
 }
+
+/* ציר זמן לגלריה */
+.timeline-years {
+  margin: 0 0 24px;
+}
+.timeline-years ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timeline-years a {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-years a:hover {
+  border-color: var(--wood);
+  color: var(--wood-dark);
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 40px;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px 0;
+  inset-inline-start: 13px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--wood-light), var(--line));
+}
+.timeline-group {
+  position: relative;
+  margin-bottom: 40px;
+  scroll-margin-top: 96px;
+}
+.timeline-group:last-child {
+  margin-bottom: 0;
+}
+.timeline-year {
+  position: relative;
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--wood-dark);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-dot {
+  position: absolute;
+  inset-inline-start: -34px;
+  top: 0.32em;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 4px solid var(--wood);
+  box-shadow: 0 0 0 4px var(--ivory);
+}
+.timeline-count {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .timeline {
+    padding-inline-start: 30px;
+  }
+  .timeline::before {
+    inset-inline-start: 8px;
+  }
+  .timeline-dot {
+    inset-inline-start: -28px;
+    width: 14px;
+    height: 14px;
+    border-width: 3px;
+  }
+  .timeline-year {
+    font-size: 1.35rem;
+  }
+}

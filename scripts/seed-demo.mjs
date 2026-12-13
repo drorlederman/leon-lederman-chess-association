@@ -91,7 +91,9 @@ await put('activities', 'demo-draft', { status: 'draft', title: `${D} טיוטה
 await put('announcements', 'demo-news', { status: 'published', title: `${D} הודעה`, summary: 'תקציר הודעה', body: 'גוף ההודעה. ליצירת קשר: info@example.org', publishDate: iso(-2) });
 await put('eulogies', 'demo-eulogy', { status: 'published', title: `${D} הספד`, author: 'שם כותב לדוגמה', date: iso(-400), body: 'טקסט הדגמה.\n\nפסקה שנייה.' });
 await put('letters', 'demo-letter', { status: 'published', title: `${D} מכתב`, body: 'טקסט הדגמה של מכתב.' });
-await put('gallery', 'demo-photo', { status: 'published', caption: `${D} כיתוב לתמונה`, order: 1 }, true);
+await put('gallery', 'demo-photo', { status: 'published', caption: `${D} כיתוב לתמונה`, year: 2024, order: 1 }, true);
+await put('gallery', 'demo-photo-old', { status: 'published', caption: `${D} תמונה ישנה`, year: 1976, approx: true }, true);
+await put('gallery', 'demo-photo-undated', { status: 'published', caption: `${D} תמונה ללא תאריך` }, true);
 await put('gallery', 'demo-photo-draft', { status: 'draft', caption: `${D} תמונת טיוטה` }, true);
 
 await db.collection('games').doc('demo-game').set({
