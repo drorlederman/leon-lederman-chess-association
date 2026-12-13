@@ -6,7 +6,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const PROJECT = 'demo-leon-lederman';
@@ -142,5 +142,49 @@ describe('Storage — קבצים', () => {
       uploadBytes(ref(st, 'content/activities/draft/x.html'), new TextEncoder().encode('<b>x</b>'), { contentType: 'text/html' }),
     );
     await assertFails(uploadBytes(ref(st, 'other/x.png'), PNG, { contentType: 'image/png' }));
+  });
+});
+
+describe('Firestore — הודעות מהציבור', () => {
+  const base = () => ({ type: 'eulogy', name: 'ישראל ישראלי', body: 'דברים לזכרו', consent: true, status: 'pending', createdAt: serverTimestamp() });
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'eulogies', 'pub'), { status: 'published', title: 'הספד', files: [] });
+      await setDoc(doc(db, 'eulogies', 'draft'), { status: 'draft', title: 'טיוטה', files: [] });
+    });
+  });
+  it('מבקר שולח הספד תקין', async () => {
+    await assertSucceeds(addDoc(collection(anon().firestore(), 'submissions'), { ...base(), email: 'a@b.co', relation: 'תלמיד' }));
+  });
+  it('מבקר אינו יכול לשלוח הודעה שכבר "מאושרת" או בלי הסכמה', async () => {
+    await assertFails(addDoc(collection(anon().firestore(), 'submissions'), { ...base(), status: 'published' }));
+    await assertFails(addDoc(collection(anon().firestore(), 'submissions'), { ...base(), consent: false }));
+  });
+  it('שדות לא מוכרים, טקסט ארוך מדי או דוא"ל שגוי נחסמים', async () => {
+    const db = anon().firestore();
+    await assertFails(addDoc(collection(db, 'submissions'), { ...base(), admin: true }));
+    await assertFails(addDoc(collection(db, 'submissions'), { ...base(), body: 'x'.repeat(10001) }));
+    await assertFails(addDoc(collection(db, 'submissions'), { ...base(), email: 'not-an-email' }));
+  });
+  it('תגובה מותרת רק להספד שפורסם', async () => {
+    const db = anon().firestore();
+    await assertSucceeds(addDoc(collection(db, 'submissions'), { ...base(), type: 'comment', target: 'eulogies/pub' }));
+    await assertFails(addDoc(collection(db, 'submissions'), { ...base(), type: 'comment', target: 'eulogies/draft' }));
+    await assertFails(addDoc(collection(db, 'submissions'), { ...base(), type: 'comment', target: 'pages/home' }));
+  });
+  it('מבקר אינו קורא, משנה או מוחק הודעות (כולל דוא"ל); מנהל כן', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'submissions', 's1'), { ...base(), createdAt: new Date(), email: 'a@b.co' });
+    });
+    await assertFails(getDoc(doc(anon().firestore(), 'submissions', 's1')));
+    await assertFails(getDocs(collection(anon().firestore(), 'submissions')));
+    await assertFails(getDoc(doc(sameEmailNoClaim().firestore(), 'submissions', 's1')));
+    await assertFails(deleteDoc(doc(anon().firestore(), 'submissions', 's1')));
+    await assertSucceeds(getDocs(collection(admin().firestore(), 'submissions')));
+    await assertSucceeds(deleteDoc(doc(admin().firestore(), 'submissions', 's1')));
+  });
+  it('מבקר אינו כותב תגובה ישירות לאוסף התגובות', async () => {
+    await assertFails(setDoc(doc(anon().firestore(), 'comments', 'c1'), { status: 'published', target: 'eulogies/pub', name: 'x', body: 'y', files: [] }));
   });
 });

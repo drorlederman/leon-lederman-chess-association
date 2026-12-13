@@ -2,6 +2,7 @@ import { Seo, truncate } from '../../components/Seo';
 import { EmptyState, ErrorNote, Loading, TributeItem } from '../../components/ui';
 import { Img } from '../../components/Img';
 import { GalleryTimeline } from '../../components/GalleryTimeline';
+import { ContributionForm } from '../../components/ContributionForm';
 import { RichText } from '../../components/RichText';
 import { getPublished, listPublished, sortGallery, sortTributes } from '../../lib/content';
 import { publicFileUrl } from '../../lib/firebase';
@@ -70,6 +71,7 @@ export default function Memorial() {
               <a href="#letters">מכתבים</a>
               <a href="#games">המשחקים של לאון</a>
               <a href="#gallery">גלריית תמונות</a>
+              <a href="#share">שתפו זיכרון</a>
             </nav>
 
             <section id="eulogies" aria-labelledby="eulogies-title" className="memorial-section">
@@ -125,6 +127,14 @@ export default function Memorial() {
               ) : (
                 <EmptyState>תמונות יתווספו לגלריה בהמשך.</EmptyState>
               )}
+            </section>
+
+            <section id="share" aria-labelledby="share-title" className="memorial-section share-section">
+              <h2 id="share-title">שתפו זיכרון</h2>
+              <p>
+                הכרתם את לאון? אתם מוזמנים לכתוב הספד, זיכרון או מכתב. הדברים יפורסמו בעמוד הזה לאחר אישור המשפחה.
+              </p>
+              <ContributionForm mode="tribute" />
             </section>
           </div>
         </>

@@ -35,6 +35,22 @@ export function Preview({ kind, id, data }: { kind: Kind; id: string; data: Reco
         </div>
       );
     }
+    case 'comments': {
+      const c = d as { name?: string; relation?: string; body?: string };
+      return (
+        <div className="container narrow comments">
+          <ol className="comment-list">
+            <li className="comment">
+              <p className="comment-author">
+                <strong>{c.name}</strong>
+                {c.relation && <span className="muted"> · {c.relation}</span>}
+              </p>
+              <RichText text={c.body} />
+            </li>
+          </ol>
+        </div>
+      );
+    }
     case 'pages':
       if (id === 'memorial') return <MemorialIntro page={d} admin />;
       if (id === 'about') return <AboutView page={d} admin />;

@@ -12,7 +12,7 @@ import { deleteObject, getBlob, getDownloadURL, ref, uploadBytes } from 'firebas
 import { db } from './firebase';
 import { storage } from './services';
 import { todayIso } from './dates';
-import type { BaseDoc, ImageRef, Kind, Status } from './types';
+import type { BaseDoc, ImageRef, Kind, Status, Submission } from './types';
 
 export function newDocId(kind: Kind): string {
   return doc(collection(db, kind)).id;
@@ -157,4 +157,41 @@ export async function deleteContent(kind: Kind, id: string): Promise<void> {
     const data = current as Data;
     await Promise.all(imageFields(data).map((k) => safeDelete((data[k] as ImageRef).path)));
   }
+}
+
+// ---- הודעות מהציבור ----
+
+export async function listSubmissions(): Promise<Submission[]> {
+  const snap = await getDocs(collection(db, 'submissions'));
+  const ms = (s: Submission) => s.createdAt?.toDate().getTime() ?? 0;
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Submission).sort((a, b) => ms(b) - ms(a));
+}
+
+export async function deleteSubmission(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'submissions', id));
+}
+
+/**
+ * אישור הודעה: יוצר הספד/מכתב/תגובה ומוחק את ההודעה המקורית (כולל פרטי הקשר).
+ * publish=false יוצר טיוטה לעריכה. מחזיר את המסמך שנוצר.
+ */
+export async function approveSubmission(s: Submission, publish: boolean): Promise<{ kind: Kind; id: string }> {
+  const status: Status = publish ? 'published' : 'draft';
+  if (s.type === 'comment') {
+    const id = newDocId('comments');
+    const data: Record<string, unknown> = { target: s.target, name: s.name, body: s.body };
+    if (s.relation) data.relation = s.relation;
+    if (s.targetTitle) data.targetTitle = s.targetTitle;
+    await saveDoc('comments', id, data, status, null);
+    await deleteSubmission(s.id);
+    return { kind: 'comments', id };
+  }
+  const kind: Kind = s.type === 'eulogy' ? 'eulogies' : 'letters';
+  const id = newDocId(kind);
+  const author = s.relation ? `${s.name}, ${s.relation}` : s.name;
+  const title = s.title?.trim() || (s.type === 'eulogy' ? `הספד מאת ${s.name}` : `זיכרון מאת ${s.name}`);
+  const date = s.createdAt ? s.createdAt.toDate().toISOString().slice(0, 10) : todayIso();
+  await saveDoc(kind, id, { title, author, date, body: s.body, image: null }, status, null);
+  await deleteSubmission(s.id);
+  return { kind, id };
 }

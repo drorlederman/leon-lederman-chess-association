@@ -1676,3 +1676,105 @@ figcaption {
     font-size: 1.35rem;
   }
 }
+
+/* טופס שיתוף זיכרון ותגובות */
+.contribution-form {
+  max-width: 720px;
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 18px;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.choice-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.contribution-type {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+}
+.field-error {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+.field-hp {
+  position: absolute;
+  inset-inline-start: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.form-actions {
+  margin-top: 12px;
+}
+.contribution-done {
+  max-width: 720px;
+}
+.share-section > p {
+  max-width: 720px;
+}
+.comments {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.comment-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.comment {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.comment-author {
+  margin: 0 0 6px;
+}
+.comment-compose > summary {
+  list-style: none;
+  display: inline-flex;
+}
+.comment-compose > summary::-webkit-details-marker {
+  display: none;
+}
+.comment-compose[open] > summary {
+  margin-bottom: 4px;
+}
+.submission-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 16px;
+}
+.submission-head {
+  margin: 0 0 8px;
+}
+.submission-title {
+  font-size: 1.2rem;
+  margin: 8px 0;
+}
+.notice-pending {
+  padding: 10px 14px;
+  background: var(--warn-bg);
+  border-radius: var(--radius);
+  font-weight: 600;
+}

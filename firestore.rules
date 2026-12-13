@@ -12,7 +12,7 @@ service cloud.firestore {
     }
 
     function isContentKind(kind) {
-      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery', 'openings', 'games'];
+      return kind in ['pages', 'activities', 'announcements', 'eulogies', 'letters', 'gallery', 'openings', 'games', 'comments'];
     }
 
     function isPublished() {
@@ -37,6 +37,41 @@ service cloud.firestore {
       allow list: if isContentKind(kind) && (isAdmin() || isPublished());
       allow create, update: if isContentKind(kind) && isAdmin() && validContent(kind, docId);
       allow delete: if isContentKind(kind) && isAdmin();
+    }
+
+    // ---- הודעות מהציבור (הספדים, מכתבים ותגובות) ----
+    // כל אחד יכול לשלוח, בלי התחברות. ההודעה נשמרת כ'pending' ואינה מוצגת באתר.
+    // רק מנהל יכול לקרוא אותה (כולל פרטי הקשר), לאשר אותה או למחוק אותה.
+    function shortText(d, key, min, max) {
+      return d[key] is string && d[key].size() >= min && d[key].size() <= max;
+    }
+    function optText(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+    function publishedTribute(target) {
+      return target is string
+        && target.matches('^(eulogies|letters)/[A-Za-z0-9_-]{1,100}$')
+        && get(path('/databases/' + database + '/documents/' + target)).data.status == 'published';
+    }
+    function validSubmission() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['type', 'name', 'relation', 'email', 'title', 'body', 'target', 'targetTitle', 'consent', 'status', 'createdAt'])
+        && d.keys().hasAll(['type', 'name', 'body', 'consent', 'status', 'createdAt'])
+        && d.type in ['eulogy', 'letter', 'comment']
+        && d.status == 'pending'
+        && d.consent == true
+        && d.createdAt == request.time
+        && shortText(d, 'name', 2, 80)
+        && shortText(d, 'body', 2, 10000)
+        && optText(d, 'relation', 80)
+        && optText(d, 'title', 200)
+        && optText(d, 'targetTitle', 300)
+        && (!('email' in d) || (d.email is string && d.email.size() <= 200 && d.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')))
+        && (d.type == 'comment' ? publishedTribute(d.target) : !('target' in d));
+    }
+    match /submissions/{id} {
+      allow create: if validSubmission();
+      allow read, update, delete: if isAdmin();
     }
 
     // כל נתיב אחר חסום כברירת מחדל

@@ -123,6 +123,9 @@ function AdminLayout() {
                     סקירה
                   </NavLink>
                 </li>
+                <li>
+                  <NavLink to="/admin/submissions">הודעות מהציבור</NavLink>
+                </li>
                 <li className="admin-nav-group">עמודי האתר</li>
                 <li>
                   <NavLink to="/admin/pages/home">דף הבית</NavLink>

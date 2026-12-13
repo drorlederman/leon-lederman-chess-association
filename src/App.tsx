@@ -19,6 +19,7 @@ const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
 const ContentList = lazy(() => import('./pages/admin/ContentList'));
 const ContentEditor = lazy(() => import('./pages/admin/ContentEditor'));
 const GamesImport = lazy(() => import('./pages/admin/GamesImport'));
+const Submissions = lazy(() => import('./pages/admin/Submissions'));
 
 export default function App() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="pages/:id" element={<ContentEditor pages key="pages" />} />
               <Route path="games/import" element={<GamesImport />} />
+              <Route path="submissions" element={<Submissions />} />
               <Route path=":kind" element={<ContentList />} />
               <Route path=":kind/:id" element={<ContentEditor />} />
             </Route>

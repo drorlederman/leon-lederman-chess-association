@@ -120,6 +120,18 @@ export const KINDS: Record<Exclude<Kind, 'pages'>, KindDef> = {
       { name: 'image', label: 'תמונה', type: 'image' },
     ],
   },
+  comments: {
+    kind: 'comments',
+    label: 'תגובות',
+    singular: 'תגובה',
+    titleField: 'name',
+    fields: [
+      { name: 'name', label: 'שם הכותב/ת', type: 'text', required: true },
+      { name: 'relation', label: 'קשר ללאון', type: 'text' },
+      { name: 'body', label: 'התגובה', type: 'textarea', required: true },
+      { name: 'target', label: 'שייכת ל', type: 'text', ltr: true, required: true, help: 'eulogies/{מזהה} או letters/{מזהה}' },
+    ],
+  },
   openings: {
     kind: 'openings',
     label: 'פתיחות',

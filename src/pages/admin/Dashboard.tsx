@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { adminList } from '../../lib/admin';
+import { adminList, listSubmissions } from '../../lib/admin';
 import { KINDS, PAGE_DEFS } from '../../lib/schemas';
 import { useAsync } from '../../lib/useAsync';
 import { ErrorNote, Loading } from '../../components/ui';
@@ -18,18 +18,24 @@ async function load() {
       };
     }),
   );
-  return { pages, kinds };
+  const pending = (await listSubmissions()).length;
+  return { pages, kinds, pending };
 }
 
 export default function Dashboard() {
   const { data, error, loading } = useAsync(load, []);
   if (loading) return <Loading />;
   if (error) return <ErrorNote error={error} />;
-  const { pages, kinds } = data!;
+  const { pages, kinds, pending } = data!;
 
   return (
     <div>
       <h1>סקירה</h1>
+      <p className={pending ? 'notice-pending' : 'muted'}>
+        <Link to="/admin/submissions">
+          {pending ? `${pending === 1 ? 'הודעה אחת ממתינה' : `${pending} הודעות ממתינות`} לאישור מהציבור` : 'אין הודעות ממתינות מהציבור'}
+        </Link>
+      </p>
       <section aria-labelledby="pages-title" className="admin-section">
         <h2 id="pages-title">עמודי האתר</h2>
         <ul className="admin-cards">

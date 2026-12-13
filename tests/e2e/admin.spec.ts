@@ -47,7 +47,7 @@ test('מנהל שומר טיוטה, מפרסם ומבטל פרסום — כול�
   await expect(page.getByRole('heading', { level: 1, name: 'סקירה' })).toBeVisible();
 
   // 3. יצירת הודעה חדשה עם תמונה ושמירה כטיוטה
-  await page.getByRole('navigation', { name: 'ניווט ניהול' }).getByRole('link', { name: 'הודעות' }).click();
+  await page.getByRole('navigation', { name: 'ניווט ניהול' }).getByRole('link', { name: 'הודעות', exact: true }).click();
   await page.getByRole('link', { name: 'הוספת הודעה' }).click();
   // שדות מומלצים ריקים מסומנים "להשלמה" בממשק הניהול בלבד
   await expect(page.getByText('להשלמה').first()).toBeVisible();
@@ -167,4 +167,55 @@ test('מנהל עורך פתיחה: אימות מסעים ושדה הסבר לכ
   await page.goto(`/openings/${id}`);
   await page.getByRole('button', { name: /מסע הבא/ }).click();
   await expect(page.locator('.viewer-note')).toContainText('הסבר למסע הראשון');
+});
+
+test('הודעות מהציבור: מבקר שולח הספד ותגובה, הם מוצגים רק אחרי אישור מנהל', async ({ page, browser }) => {
+  const visitor = await (await browser.newContext()).newPage();
+
+  // מבקר שולח הספד מעמוד הזיכרון
+  await visitor.goto('/memorial');
+  const share = visitor.locator('#share');
+  await share.getByRole('button', { name: 'שליחה' }).click();
+  await expect(share.getByText('נא לכתוב שם')).toBeVisible();
+  await share.getByLabel(/^שם/).fill('רות כהן');
+  await share.getByLabel('קשר ללאון').fill('תלמידה');
+  await share.getByLabel('כותרת').fill('המורה שלימד אותי לחשוב');
+  await share.getByLabel(/^הדברים/).fill('לאון לימד אותי שחמט ולימד אותי סבלנות.');
+  await share.getByLabel('דוא"ל').fill('ruth@example.com');
+  await share.getByLabel(/אני מסכים/).check();
+  await share.getByRole('button', { name: 'שליחה' }).click();
+  await expect(share.getByText('הדברים התקבלו')).toBeVisible();
+
+  // מבקר מגיב להספד קיים
+  await visitor.goto('/memorial/eulogies/demo-eulogy');
+  await visitor.getByText('הוספת תגובה').click();
+  const form = visitor.getByRole('form', { name: 'הוספת תגובה' });
+  await form.getByLabel(/^שם/).fill('דוד לוי');
+  await form.getByLabel(/^התגובה/).fill('יהי זכרו ברוך.');
+  await form.getByLabel(/אני מסכים/).check();
+  await form.getByRole('button', { name: 'שליחת התגובה' }).click();
+  await expect(visitor.getByText('הדברים התקבלו')).toBeVisible();
+
+  // עדיין לא מוצג באתר
+  await visitor.goto('/memorial');
+  await expect(visitor.getByText('המורה שלימד אותי לחשוב')).toHaveCount(0);
+
+  // מנהל מאשר
+  await signInAsAdmin(page);
+  await expect(page.getByRole('link', { name: /2 הודעות ממתינות/ })).toBeVisible();
+  await page.getByRole('navigation', { name: 'ניווט ניהול' }).getByRole('link', { name: 'הודעות מהציבור' }).click();
+  await expect(page.getByText('ruth@example.com')).toBeVisible();
+  const ruth = page.locator('.submission', { hasText: 'רות כהן' });
+  await ruth.getByRole('button', { name: 'אישור ופרסום' }).click();
+  await expect(page.getByText('ההודעה של רות כהן פורסמה.')).toBeVisible();
+  await page.locator('.submission', { hasText: 'דוד לוי' }).getByRole('button', { name: 'אישור ופרסום' }).click();
+  await expect(page.getByText('אין הודעות ממתינות.')).toBeVisible();
+
+  // מוצג באתר, בלי הדוא"ל
+  await visitor.goto('/memorial');
+  await visitor.locator('#eulogies').getByRole('link', { name: 'המורה שלימד אותי לחשוב' }).click();
+  await expect(visitor.getByText('רות כהן, תלמידה')).toBeVisible();
+  await expect(visitor.getByText('ruth@example.com')).toHaveCount(0);
+  await visitor.goto('/memorial/eulogies/demo-eulogy');
+  await expect(visitor.locator('.comment', { hasText: 'דוד לוי' })).toContainText('יהי זכרו ברוך.');
 });

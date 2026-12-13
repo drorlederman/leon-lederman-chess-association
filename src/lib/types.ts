@@ -1,6 +1,6 @@
 export type Status = 'draft' | 'published';
 
-export type Kind = 'pages' | 'activities' | 'announcements' | 'eulogies' | 'letters' | 'gallery' | 'openings' | 'games';
+export type Kind = 'pages' | 'activities' | 'announcements' | 'eulogies' | 'letters' | 'gallery' | 'openings' | 'games' | 'comments';
 
 export interface ImageRef {
   /** נתיב מלא ב-Storage: content/{kind}/{docId}/{fileName} */
@@ -114,4 +114,32 @@ export interface Game extends BaseDoc {
   orientation?: 'white' | 'black';
   featured?: boolean;
   source?: string;
+}
+
+/** תגובה מאושרת להספד או למכתב */
+export interface TributeComment extends BaseDoc {
+  /** 'eulogies/{id}' או 'letters/{id}' */
+  target: string;
+  name: string;
+  relation?: string;
+  body: string;
+}
+
+export type SubmissionType = 'eulogy' | 'letter' | 'comment';
+
+/** הודעה שנשלחה מהציבור וממתינה לאישור. נקראת רק על ידי מנהלים. */
+export interface Submission {
+  id: string;
+  type: SubmissionType;
+  name: string;
+  relation?: string;
+  /** פרטי קשר — לעולם לא מתפרסמים */
+  email?: string;
+  title?: string;
+  body: string;
+  target?: string;
+  targetTitle?: string;
+  consent: true;
+  status: 'pending';
+  createdAt?: { toDate(): Date } | null;
 }
